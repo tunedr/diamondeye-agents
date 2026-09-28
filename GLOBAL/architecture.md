@@ -143,10 +143,22 @@
   Executor: Codex CLI
   Embed:    nomic-embed-text @ http://192.168.1.2:11434
 
-## MGMT-XPS Odin (Hermes PA) — LIVE; Level 2 Commissioned 2026-09-19
+## MGMT-XPS Iris (Board-EA) — NEW; Commissioned 2026-09-28
+  Hermes Agent (Hermes v0.21.x). HERMES_HOME=/home/tunedr/.hermes-iris/.
+  Role: Branden's Personal Assistant and Board Executive Assistant. NOT an employee reporting to Odin. Represents Board perspective.
+  Model: gemini-2.5-flash (direct Gemini API, free). Fallback providers: openai-codex/gpt-5.5, cerebras.
+  Services: hermes-iris-serve.service (port 9129, systemd user), dashboard: mgmt-xps.turtle-sunfish.ts.net:9130.
+  Auth gate: basic auth, username iris.
+  Notion MCP: OAuth configured.
+  Version: 1.0.0-commissioning. SOUL.md + AGENTS.md at /home/tunedr/.hermes-iris/.
+  Authority chain position (REPORTING, not project flow): Board (Branden) → Iris → Odin (CEO) → Paperclip → Managers → Workers.
+  Operational role: Branden's PA / design interface. Iris does NOT route normal projects. Normal projects flow Branden+design → Notion → Desk → execution → Guardian → Librarian → Desk closure → Odin visibility. See runbook 3e96d271-f21c-815b-aa3f-dcf4915290fa.
+  Forensic: 3e96d271-f21c-81f6-ba1d-f683c0581ca7.
+
+## MGMT-XPS Odin (Hermes CEO PA) — LIVE; Level 2 Commissioned 2026-09-19
   Hermes Agent v0.21.3 (2026.9.14) bce20d0b. HERMES_HOME=~/.hermes/.
-  Model: openai-codex/gpt-5.5 (ChatGPT subscription OAuth; migrated 2026-09-20). Fallback: none (openai-codex entry in fallback_providers is a no-op; credit-pool separation maintained).
-  Rollback anchor: anthropic/claude-sonnet-4-6 — restore /home/tunedr/.hermes/odin-phase-c-backup-20260921T003520Z/config.yaml.pre-phase-c + restart gateway.
+  Model: gemini-2.5-flash (direct Gemini API, free; migrated from nemotron 2026-09-28, forensic 3e96d271-f21c-81ff). Fallback: openai-codex, cerebras.
+  Prior model: openai-codex/gpt-5.5 (2026-09-20 through 2026-09-28). Rollback anchor: restore /home/tunedr/.hermes/odin-phase-c-backup-20260921T003520Z/config.yaml.pre-phase-c + restart gateway.
   Services: hermes-gateway.service (Telegram @diamondeye_gateway_bot, PID 3955957, restarted 2026-09-20),
             hermes-serve.service (port 9119, PID 3962906, restarted 2026-09-20),
             hermes-dashboard.service (port 9120, PID 3962909, restarted 2026-09-20; public_url mgmt-xps.turtle-sunfish.ts.net:9120),
