@@ -1,5 +1,5 @@
 # DiamondEye Architecture — Ground Truth
-# Last verified: 2026-08-10 (IP conflict resolution session 3b86d271-f21c-8127-b4f9-fb0ce4cde1ac)
+# Last verified: 2026-10-20 (Execution Layer Repair I — forensic child of 4006d271-f21c-8160)
 # Fleet Reference DB (live-verified 2026-07-25): f80b61810eca46a08466bf3174926d99
 # Active workflow doctrine update: 2026-07-20
 # Agent Zero is abandoned for active workflows. Legacy Agent Zero containers/ports may still
@@ -15,13 +15,13 @@
 | VM  | Hostname            | LAN IP          | Tailscale       | Key Services |
 |-----|---------------------|-----------------|-----------------|--------------|
 | 100 | ha-control          | 192.168.1.100 (static via ha network update 2026-08-10; pfSense DHCP reservation PENDING — Branden) | — | Home Assistant OS :8123 |
-| 101 | pop-ollama          | 192.168.1.136   | 100.91.173.40   | Ollama :11434, Postiz :4007, A0 :7070, Cline API :8766 |
+| 101 | pop-ollama          | 192.168.1.136   | 100.91.173.40   | Ollama :11434, Postiz :4007, A0 :7070, Cline API :8766, Vulcan :9110, **Paperclip :3105 (loopback)**, **Honcho :8000**, **honcho-postgres :5433**, **credit-monitor :8770** (bundle migrated 2026-10-03) |
 | 102 | de-pubmachine-01    | 192.168.1.48    | —               | A0 Publishing :7071, inspections-web :8081, shlink :8080 |
 | 103 | de-edge-01          | 192.168.1.36    | 100.99.172.65   | Dashboard :8888/:8889, NPM :80/:81/:443 |
 | 104 | orchestrator        | 192.168.1.19    | 100.108.23.97   | Atlas n8n :5679, atlas-v2 :8080, Grist :8484 |
 | 105 | affiliate-engine-01 | 192.168.1.55    | —               | A0 Affiliate :7072, n8n :5679, resume-tool :3000 |
 | 106 | de-truenas-01       | 192.168.1.106   | —               | TrueNAS SCALE, 12TB (SSH key missing — web UI only) |
-| 107 | de-librarian-01     | 192.168.1.107   | 100.74.175.56   | AnythingLLM :3001, paperless-ngx :8010, n8n :5680, AXIOM :7073, nextcloud :8080, stirling-pdf :8020, excalidraw :8030 — NOTE: all 5 Hermes containers EXITED (confirmed 2026-08-06) |
+| 107 | de-librarian-01     | 192.168.1.107   | 100.74.175.56   | AnythingLLM :3001, paperless-ngx :8010, AXIOM :7073, nextcloud :8080, stirling-pdf :8020, excalidraw :8030 — n8n-librarian :5680 DECOMMISSIONED 2026-11-09; all 5 Hermes containers EXITED (confirmed 2026-08-06) |
 | 108 | serberus-hermes     | 192.168.1.108 (guest-level static Netplan — CONFIRMED; IP conflict with VM100 RESOLVED 2026-08-10; pfSense reservation PENDING — Branden) | 100.67.35.31 | Hermes v0.19.0 bare-metal :9124, domain: serberus.diamondeye.net — ADDED 2026-08-01 |
 
 ## Physical Machines
@@ -143,21 +143,27 @@
   Executor: Codex CLI
   Embed:    nomic-embed-text @ http://192.168.1.2:11434
 
-## MGMT-XPS Iris (Board-EA) — NEW; Commissioned 2026-09-28
+## MGMT-XPS Iris (Board-EA) — LIVE; v2 Implementation 2026-10-03
   Hermes Agent (Hermes v0.21.x). HERMES_HOME=/home/tunedr/.hermes-iris/.
   Role: Branden's Personal Assistant and Board Executive Assistant. NOT an employee reporting to Odin. Represents Board perspective.
-  Model: gemini-2.5-flash (direct Gemini API, free). Fallback providers: openai-codex/gpt-5.5, cerebras.
+  Model: gpt-5.6-sol (openai-codex OAuth). Fallback: gemini/gemini-2.5-flash. Cerebras removed from active fallback (DEGRADED/402 since 2026-09-30). gpt-5.5 remains manually selectable via /model.
+  Routing: IRIS-MODEL-ROUTING-2 implemented 2026-10-04. Task-aware routing decision matrix in AGENTS.md; execution via /home/tunedr/.hermes-iris/scripts/iris-route-model.py (LIGHTWEIGHT→gemini-2.5-flash, STANDARD→gpt-5.6-sol, ESCALATION→gpt-5.5). Iris calls the script as first terminal action each turn; effect is session-level (takes effect on next session restart — Hermes v0.21.5 hot-swap requires idle session, enforced by ACP). Routing log: ~/.hermes-iris/logs/routing.log.
+  persist_switch_by_default=false: manual /model selections are session-scoped by default and are never overridden by the router.
+  CORRECTION (2026-10-04): Prior forensic 3ef6d271-f21c-81af-9ad9-eb13976f8095 Phase E1 incorrectly labeled "Automatic Routing: PROVEN" — actual proof was "Default model set to gpt-5.6-sol on API/oneshot path: PROVEN." This has been corrected in the forensic record.
+  NOTE: gemini-2.5-flash was NEVER the live primary — this was a doc discrepancy (see IRIS-V2-A forensic 3ee6d271-f21c-8165). gpt-5.5/openai-codex was primary at commissioning. Upgraded to gpt-5.6-sol 2026-10-04 (IRIS-MODEL-ROUTING-2, forensic 3ef6d271-f21c-81af-9ad9-eb13976f8095).
   Services: hermes-iris-serve.service (port 9129, systemd user), dashboard: mgmt-xps.turtle-sunfish.ts.net:9130.
   Auth gate: basic auth, username iris.
   Notion MCP: OAuth configured.
-  Version: 1.0.0-commissioning. SOUL.md + AGENTS.md at /home/tunedr/.hermes-iris/.
-  Authority chain position (REPORTING, not project flow): Board (Branden) → Iris → Odin (CEO) → Paperclip → Managers → Workers.
-  Operational role: Branden's PA / design interface. Iris does NOT route normal projects. Normal projects flow Branden+design → Notion → Desk → execution → Guardian → Librarian → Desk closure → Odin visibility. See runbook 3e96d271-f21c-815b-aa3f-dcf4915290fa.
-  Forensic: 3e96d271-f21c-81f6-ba1d-f683c0581ca7.
+  Version: 2.0.0 (IRIS-V2-B 2026-10-03). SOUL.md + AGENTS.md at /home/tunedr/.hermes-iris/.
+  Skills: capability-gap, capability-completion-intake, board-directive (all new in v2).
+  Authority chain position: Board (Branden) → Iris → Chief Executive (5655e8f8, sole company CEO) → Managers → Workers. Odin = personal/execution assistant, OUTSIDE corporate authority chain.
+  Board Directive intake: Notion Tasks DB (30d6d271-f21c-81b0-9e67-db1bb90e026d). Direct Paperclip path NOT YET COMMISSIONED.
+  Commissioning forensic: 3e96d271-f21c-81f6-ba1d-f683c0581ca7.
+  v2 implementation forensic: 3ee6d271-f21c-813c-8929-c5fb0d5e796a.
 
-## MGMT-XPS Odin (Hermes CEO PA) — LIVE; Level 2 Commissioned 2026-09-19
+## MGMT-XPS Odin (Hermes Personal/Execution Assistant) — LIVE; Level 2 Commissioned 2026-09-19
   Hermes Agent v0.21.3 (2026.9.14) bce20d0b. HERMES_HOME=~/.hermes/.
-  Model: gemini-2.5-flash (direct Gemini API, free; migrated from nemotron 2026-09-28, forensic 3e96d271-f21c-81ff). Fallback: openai-codex, cerebras.
+  Model: openai-codex/gpt-5.6-sol (primary as of 2026-10-20; prior gemini-2.5-flash 2026-09-28 through 2026-10-20 per surgery at 14:07 MDT; forensic 4006d271-f21c-81bf). Fallback: none (fallback_providers: [] as of 2026-10-20).
   Prior model: openai-codex/gpt-5.5 (2026-09-20 through 2026-09-28). Rollback anchor: restore /home/tunedr/.hermes/odin-phase-c-backup-20260921T003520Z/config.yaml.pre-phase-c + restart gateway.
   Services: hermes-gateway.service (Telegram @diamondeye_gateway_bot, PID 3955957, restarted 2026-09-20),
             hermes-serve.service (port 9119, PID 3962906, restarted 2026-09-20),
@@ -170,6 +176,41 @@
   Odin rollback snapshot: /home/tunedr/.hermes/odin-rollback-20260919/ (pre-update 693641aa, tag hermes-odin-baseline-pre-update-20260919).
   OpenAI control plane migration forensic: 3e26d271-f21c-81b2-8b95-c325760f20b6 (Phase A+B+C+D, verdict PROVEN 2026-09-20).
   Initial pilot forensic: 3d46d271-f21c-81ad-b2ff-c93473a7959b.
+
+## Vulcan Execution Plane — LIVE; v2.0.0 Commissioned 2026-10-02
+**Host:** pop-ollama (VM101, Tailscale 100.91.173.40)
+**Endpoint:** http://100.91.173.40:9110 — POST /task, GET /health, GET /status
+**Git:** /home/tunedr/vulcan/.git, HEAD=09ab310 (auth-fix)
+**Role:** Economical engineering execution lane. NOT an independent classifier — Stage 2 is the sole classification authority.
+
+**Architecture contract:**
+```
+Paperclip / Corporate Operations
+  → Stage 2 (MGMT-XPS /home/tunedr/kif-stage2/decision_engine.py) — canonical classifier
+  → capability:["engineering"] + free_tier → PATH_VULCAN (vulcan_http)
+  → Stage 2 calls http://100.91.173.40:9110/task with stage2_decision envelope
+  → Vulcan honors envelope, routes to ollama_local/qwen2.5-coder:7b (zero cost)
+  → artifact + telemetry + independent verification
+```
+
+**Provider mapping:**
+- free_tier (engineering capability) → ollama_local / qwen2.5-coder:7b (zero cost)
+- free_tier (other) → ollama_local / llama3.2 (standalone mode only)
+- paid_tier → Claude Code Pro OAuth / claude-sonnet-4-6 (session-monitored)
+- deterministic → subprocess (zero cost)
+
+**Stage 2 wiring on MGMT-XPS:** PATH_VULCAN, VULCAN_URL, _call_vulcan_lane() in decision_engine.py
+**Corporate Operations adapter:** /home/tunedr/paperclip-data/corporate-ops-adapter.sh
+  — keywords: write a, python function, implement, refactor, engineering, function called, etc.
+  → adds capability:["engineering"] to task_payload → Stage 2 selects Vulcan lane
+
+**Rollback contract:** /home/tunedr/vulcan-bridge/vulcan_rollback.sh --dry-run (8/8 PASS)
+  — reverts pop-ollama to v1.0.0 (e13dca4); Stage 2 PATH_VULCAN remains (revert separately if needed)
+
+**Commissioned:** 2026-10-02 — forensic 3ed6d271-f21c-8117-a91c-ce4b92481c5a
+**Repair (R1–R5):** 2026-10-02 — forensic 3ee6d271-f21c-8167-8f94-ccb378390ec5
+**Auth fix:** 2026-10-03 — ANTHROPIC_API_KEY stripped from claude_code env; paid_tier verify hardened. forensic 3ee6d271-f21c-818b-a148-f135825c7971 commit 09ab310
+**ecc_tier REMOVED in v2.0.0:** Legacy type=ecc_tier silently maps to free_tier. Engineering tasks route via Stage 2 capability metadata, not a competing classification fork.
 
 ## Historical Agent Zero Inventory — Abandoned for Active Workflows
 | Instance             | IP            | Port  | Role |

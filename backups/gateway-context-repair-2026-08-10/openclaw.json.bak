@@ -29,7 +29,7 @@
   "channels": {
     "telegram": {
       "enabled": true,
-      "botToken": "8928005060:AAH-F7vuBus4QU_CTr4RDDy4EY67DwvqdcI",
+      "botToken": "[REDACTED — rotated 2026-12-23]",
       "dmPolicy": "pairing"
     }
   }

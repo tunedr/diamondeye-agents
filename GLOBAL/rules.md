@@ -1,5 +1,5 @@
 # DiamondEye Standing Rules
-# Last revised: 2026-05-25
+# Last revised: 2026-10-03
 
 These rules are the local GLOBAL/ control surface for DiamondEye agents. They preserve the previous standing rules, separate active law from implementation details, and incorporate the VM/project isolation boundary from the DiamondEye VM Isolation Contract.
 
@@ -115,19 +115,71 @@ Status meanings:
 8. Active: When documented state and observed state differ, record them as three separate fields — canonical state, observed state, and drift — with evidence for each.
    Reason: Creates a truth-audit model that distinguishes intended design from live variance.
 
-9. Active: Librarian owns the truth-audit / reconciliation lane and should converge verified inventory into the single Grist source of truth rather than letting multiple docs drift independently.
-   Reason: Assigns one system of record and one reconciliation owner.
+9. Active: Librarian owns the truth-audit / reconciliation lane and must converge verified inventory into the two-layer SSOT: (1) ICM V2 YAML manifests at /home/tunedr/icm-v2-manifests/ for machine-readable service versions and freshness state; (2) Notion Fleet Reference DB for human-readable VM inventory. Grist Fleet Inventory is preserved as historical baseline (last audited 2026-06-17) and is no longer the active SSOT as of 2026-10-04 (DOC-RECOVERY-1R Criterion 2 ruling: 3ef6d271-f21c-819b-bdca-fd564f8238ea).
+   Reason: Supersedes prior Grist SSOT reference with the two-layer ICM V2 + Notion architecture confirmed by DOC-RECOVERY-1R.
 
 10. Active: Drift correction should be task-triggered and runbook-backed: when a VM/service is touched for a real business objective, audit current state, capture what is built versus missing, make the bounded correction, and leave a durable runbook with the permanent fix.
    Reason: Keeps cleanup aligned to revenue work, reduces uncontrolled churn, and ensures each correction leaves reusable operational documentation.
+
+## Documentation Gate Rules (added 2026-10-03 — DOC-RECOVERY-1)
+
+1. Active: Upstream documentation must be acquired before any component evaluation, comparison, or upgrade decision.
+   Reason: Prevents executors from making evaluation decisions without verified authoritative documentation. Upstream release ≠ upgrade authorization — release is an evaluation trigger only. Gate record must exist in Notion (GATE — Upstream Evidence Gate — 3ef6d271-f21c-8128).
+
+2. Active: Documentation records must include a PROVENANCE block: product, vendor, version, installed_on, retrieved date, freshness_state.
+   Reason: Enables automated staleness detection and accurate retrieval qualification. PROVENANCE blocks are the machine-parseable ground truth for the Knowledge Health Dashboard.
+
+3. Active: Freshness states follow the defined state machine: VERIFIED_CURRENT → CHANGE_DETECTED → DOC_REVIEW_REQUIRED → RECONCILING → VERIFIED_CURRENT. Records in UNKNOWN or STALE/BLOCKED state must not be used for evaluation without re-acquisition.
+   Reason: Ensures all evaluation decisions use current documentation.
+
+4. Active: ICM V2 manifests (compact YAML per component) are the target format for freshness-tracked inventory. Prose files remain authoritative for human sessions until manifests are proven.
+   Reason: Enables automated freshness tracking without replacing the human-readable prose ICM.
+
+## Active Librarian Function — Phase 6 (DOC-RECOVERY-1R, 2026-10-04)
+
+The Librarian is a **function**, not a running agent container or n8n instance. It is executed by the three-layer automation described above (watchdog / Atlas v2 / Claude Code). The obsolete VM107 `n8n-librarian` service was decommissioned on 2026-11-09.
+
+### Lifecycle Ownership
+- **Owner**: OPS (64de2b6f) holds operational responsibility for the Librarian function
+- **Escalation owner**: CEO (5655e8f8) receives escalated Knowledge Health failures
+- **Automated layer**: maintenance-watchdog.py on MGMT-XPS (systemd timer, hourly)
+- **Execution layer**: Atlas v2 executes repair/review tasks from the Tasks DB
+- **Deep work layer**: Claude Code for new doc acquisition, manifest updates, ICM propagation
+
+### Stale-Document Tracking
+The maintenance watchdog detects and alerts on two staleness conditions:
+1. ICM manifest `last_verified` age > 30 days (threshold: FRESHNESS_STALE_DAYS)
+2. Live version probe mismatch (live version ≠ manifest version → DRIFT_DETECTED)
+Outputs: Notion Tasks DB entry (Escalation Path: Escalate-to-Claude) + Telegram alert
+
+### Knowledge Health Metrics
+1. Doc count in upstream-technical-docs workspace: target ≥ 10 docs
+2. All docs have PROVENANCE block with freshness_state field
+3. No doc in STALE or UNKNOWN freshness state
+4. ICM manifest last_verified age < 30 days for all 10 manifests
+5. Documentation Gate GATE_PASS rate ≥ 80% on canonical test queries
+
+### Escalation Path
+Watchdog detects → Notion Tasks DB item created (Escalation Path: Escalate-to-Claude, Priority: High) → Atlas v2 picks up per normal task routing → if Atlas cannot resolve, Desk escalation watcher triggers Claude Code session. Telegram alert fires on every watchdog detection event, regardless of downstream routing.
+
+### Inventory / Document Reconciliation
+Librarian reconciliation runs at two cadences:
+- **Hourly** (watchdog): ICM manifest freshness + version probes for Ollama, AnythingLLM, Tailscale. VM107 n8n health monitoring is retired.
+- **Manual/session-triggered** (Claude Code): new upstream doc acquisition, full ICM manifest update, Notion Fleet Reference DB row updates
+
+### What Librarian Never Touches
+- pfSense (100.102.75.124) — hard limit
+- SOUL.md files — self-editing prohibited
+- Running n8n workflows without pausing pipeline first
+- Credential values — reference CREDENTIALS.env path only
 
 ## Pending/Aspirational Rules
 
 1. Pending review: TrueNAS infrastructure projects were previously gated on "Phase 2b".
    Reason: Preserves original rule 7, but "Phase 2b" is not self-evident in current local docs. Planning and documentation remain allowed; implementation requires a verified current gate and explicit task.
 
-2. Pending review: The Librarian live inventory workflow is described as running every 6 hours across every machine.
-   Reason: Preserves original rule 15, but current inventory paths, SSH reachability, Tailscale state, Notion mirrors, and propagation behavior must be verified before treating this as live operational fact.
+2. Active (promoted 2026-10-04 — DOC-RECOVERY-1R Phase 6; revised 2026-11-09): The Librarian function executes via three layers: (a) maintenance-watchdog.py systemd timer (hourly, MGMT-XPS) handles version-drift detection and doc freshness alerting; (b) Atlas v2 executes Notion Tasks DB items generated by the watchdog; (c) Claude Code handles deep doc work, new upstream doc acquisition, and ICM manifest updates. The old Hermes Librarian profile containers on VM107 and the obsolete VM107 `n8n-librarian` service are DECOMMISSIONED and must not be restarted for this function.
+   Reason: Promotes Librarian inventory rule to active law with the current execution model replacing the stale Hermes container description.
 
 3. Pending review: New VM build-session closeout should create or confirm `~/AGENTS/`, `GLOBAL/` structure, and `LOCAL/machine-config.md` only within the approved owner/mutation boundary.
    Reason: Preserves original rule 15 while preventing automatic SSH/scp propagation from being treated as allowed during documentation-only or no-SSH tasks.

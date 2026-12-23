@@ -40,7 +40,7 @@ AI inference backend: Ollama on Unraid at 192.168.1.2:11434
 - Disk: 64GB
 - BIOS: OVMF, q35, virtio
 - OS: Ubuntu Server 24.04
-- User: tunedr / Tran$4mer$
+- User: tunedr / [REDACTED — rotated 2026-12-23]
 
 ---
 
@@ -94,7 +94,7 @@ services:
     environment:
       POSTGRES_DB: paperless
       POSTGRES_USER: paperless
-      POSTGRES_PASSWORD: Tran$4mer$
+      POSTGRES_PASSWORD: [REDACTED — rotated 2026-12-23]
     volumes:
       - postgres-data:/var/lib/postgresql/data
     networks:
@@ -127,7 +127,7 @@ services:
       PAPERLESS_REDIS: redis://librarian-redis:6379
       PAPERLESS_DBHOST: librarian-postgres
       PAPERLESS_DBUSER: paperless
-      PAPERLESS_DBPASS: Tran$4mer$
+      PAPERLESS_DBPASS: [REDACTED — rotated 2026-12-23]
       PAPERLESS_DBNAME: paperless
       PAPERLESS_SECRET_KEY: diamondeye-librarian-secret-2026
       PAPERLESS_TIKA_ENABLED: 1
@@ -170,7 +170,7 @@ services:
       EMBEDDING_ENGINE: ollama
       OLLAMA_EMBEDDING_MODEL_PREF: nomic-embed-text
       VECTOR_DB: lancedb
-      AUTH_TOKEN: diamondeye-anythingllm-2026
+      AUTH_TOKEN: [REDACTED — rotated 2026-12-23]
       STORAGE_DIR: /app/server/storage
     networks:
       - librarian-net
@@ -200,7 +200,7 @@ services:
     environment:
       N8N_BASIC_AUTH_ACTIVE: "true"
       N8N_BASIC_AUTH_USER: tunedr
-      N8N_BASIC_AUTH_PASSWORD: Tran$4mer$
+      N8N_BASIC_AUTH_PASSWORD: [REDACTED — rotated 2026-12-23]
       WEBHOOK_URL: http://192.168.1.107:5680
     networks:
       - librarian-net
@@ -263,7 +263,7 @@ showmount -e 192.168.1.106
 ## AnythingLLM Workspace Configuration
 
 After containers are up, configure via API:
-- Auth: Bearer diamondeye-anythingllm-2026
+- Auth: Bearer [REDACTED — rotated 2026-12-23]
 - Ensure these workspaces exist:
   - DiamondEye-Research
   - Infrastructure

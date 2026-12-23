@@ -22,7 +22,7 @@ import requests
 SEARXNG_URL      = "http://192.168.1.2:8081/search"
 LIBRARIAN_URL    = "http://192.168.1.107:7071/message"
 ANYTHINGLLM_URL  = "http://192.168.1.107:3001"
-ANYTHINGLLM_KEY  = "474d5ff9ba9a4db2b9430b506a07de81"
+ANYTHINGLLM_KEY  = "a486ad7766fde8f484922dfb0f20e6d0"  # rotated 2026-10-04 DOC-RECOVERY-1R Phase 0; TODO: move to env var
 
 SEARCH_TOP_N     = 10
 SEARCH_DELAY     = 2

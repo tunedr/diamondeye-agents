@@ -1,3 +1,5 @@
+STALE — last reviewed 2026-06-15; under review by Branden as of 2026-10-20.
+
 # MGMT-XPS — What This Agent Cannot Do
 
 ## Hard Limits

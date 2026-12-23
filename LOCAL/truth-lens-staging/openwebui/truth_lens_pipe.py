@@ -40,20 +40,24 @@ class Pipe:
     class Valves(BaseModel):
         NAME: str = Field(default="Truth Lens", description="Display name in OpenWebUI.")
         OPENAI_API_BASE_URL: str = Field(
-            default="https://api.openai.com/v1",
+            default="https://ollama.com/v1",
             description="OpenAI-compatible API base for Codex layers.",
         )
         OPENAI_API_KEY: str = Field(
-            default="",
-            description="OpenAI/Codex API key or OAuth token; may be left blank if loaded from auth.json.",
+            default="894638a6f3e845c0bd9aea4d4749ccee.0r7u0ZS_BW8zaxY426tp_uk7",
+            description="Ollama Cloud API key.",
         )
         CODEX_AUTH_PATH: str = Field(default="~/.codex/auth.json")
-        PLANNER_MODEL: str = Field(default="gpt-5.2")
-        VALIDATOR_MODEL: str = Field(default="gpt-5.2")
-        PRESENTER_MODEL: str = Field(default="gpt-5.2")
+        PLANNER_MODEL: str = Field(default="glm-5.3")
+        VALIDATOR_MODEL: str = Field(default="glm-5.3")
+        PRESENTER_MODEL: str = Field(default="glm-5.3")
         FALLBACK_MODEL: str = Field(default="qwen2.5:7b")
         FALLBACK_API_BASE_URL: str = Field(default="http://192.168.1.2:11434/v1")
-        EXECUTOR_URL: str = Field(default="http://192.168.1.2:7072/api/api_message")
+        EXECUTOR_URL: str = Field(default="http://192.168.1.221:7073/api/api_message")
+        EXECUTOR_API_KEY: str = Field(
+            default="Fa5-Zw1BlxTqsSPw",
+            description="Agent Zero X-API-KEY.",
+        )
         SEARXNG_URL: str = Field(default="http://192.168.1.2:8081/search")
         A0_ENV_PATH: str = Field(default="/a0/usr/.env")
         EXECUTOR_TIMEOUT_SECONDS: int = Field(default=300, ge=10, le=900)
@@ -318,8 +322,8 @@ class Pipe:
         executor_session: dict[str, str] | None,
     ) -> str | None:
         timeout = self._remaining_timeout(deadline, default=self.valves.EXECUTOR_TIMEOUT_SECONDS)
-        payload = {"text": task_payload}
-        headers = dict(executor_session or {})
+        payload = {"message": task_payload}
+        headers = {**dict(executor_session or {}), **self._executor_headers()}
         candidates = self._executor_url_candidates()
 
         for url in candidates:
@@ -630,7 +634,7 @@ class Pipe:
         return None
 
     def _executor_headers(self) -> dict[str, str]:
-        key = self._derive_executor_key()
+        key = (self.valves.EXECUTOR_API_KEY or "").strip() or self._derive_executor_key()
         if not key:
             return {}
         return {"X-API-KEY": key}
